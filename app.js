@@ -1,7 +1,7 @@
 'use strict';
 
 // Versión de la app (se ve en la pantalla de inicio). Arreglos y ajustes: 0.1.x; novedades: 0.x.0.
-const APP_VERSION = '0.4.3';
+const APP_VERSION = '0.5.0';
 // Uso de la app en Vercel Analytics: es una sola página, así que cada función se cuenta como una
 // página virtual. Solo se envía el nombre de la función, nunca datos de la app.
 const track = (path) => { try { window.va?.('pageview', { path }); } catch (_) { /* sin analítica */ } };
@@ -27,30 +27,41 @@ const ICONS = {
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/>',
   chevron: '<path d="M9 5l7 7-7 7"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.9.7c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
 };
 const icon = (name, size = 22) =>
   `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 
-// Logo de SimulaCTRL: anillo fino, anillo discontinuo, arco y una casa con el capital bajando en escalones
+// Logo de SimulaCTRL (by OmT Finance), como UnderCTRL 2.0: una casa blanca con el capital bajando en
+// escalones sobre un cuadrado redondeado con degradado turquesa. En la entrada el cuadrado aparece, la
+// casa se dibuja, bajan los escalones, sale la flecha y un brillo lo recorre (clases lg-*, animadas solo
+// dentro de .splash). Cada logo lleva sus propios id (puede haber varios en la página).
 let logoCount = 0;
 function logoSVG(size) {
-  const id = `sim-g${logoCount++}`;
+  const n = logoCount++;
   return `
     <svg class="logo-mark" viewBox="0 0 120 120" width="${size}" height="${size}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <defs>
-        <linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stop-color="#0f766e"/><stop offset=".55" stop-color="#2dd4bf"/><stop offset="1" stop-color="#fde68a"/>
+        <linearGradient id="sim-bg${n}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#134e4a"/><stop offset=".55" stop-color="#0d9488"/><stop offset="1" stop-color="#2dd4bf"/>
         </linearGradient>
+        <linearGradient id="sim-gl${n}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="sim-sh${n}" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <clipPath id="sim-cl${n}"><rect width="120" height="120" rx="26.9"/></clipPath>
       </defs>
-      <circle cx="60" cy="60" r="52" stroke="url(#${id})" stroke-width="1.2" opacity=".55"/>
-      <circle cx="60" cy="60" r="42" stroke="url(#${id})" stroke-width=".8" stroke-dasharray="2 5" opacity=".6"/>
-      <path class="logo-arc" pathLength="1" d="M60 8 A52 52 0 1 1 14.97 86" stroke="url(#${id})" stroke-width="3"/>
-      <circle class="logo-dot" cx="14.97" cy="86" r="3" fill="#fde68a" stroke="none"/>
-      <path d="M33 57l27-23 27 23" stroke="url(#${id})" stroke-width="1.8"/>
-      <path d="M40 51v33h40V51" stroke="url(#${id})" stroke-width="1.8"/>
-      <path d="M47 57h8v8h8v8h10" stroke="url(#${id})" stroke-width="1.8"/>
-      <path d="M69 69l4 4-4 4" stroke="url(#${id})" stroke-width="1.8"/>
+      <g class="lg-tile">
+        <rect width="120" height="120" rx="26.9" fill="url(#sim-bg${n})"/>
+        <rect width="120" height="120" rx="26.9" fill="url(#sim-gl${n})"/>
+      </g>
+      <g clip-path="url(#sim-cl${n})"><rect class="lg-shine" x="-50" y="-10" width="34" height="140" fill="url(#sim-sh${n})"/></g>
+      <path class="lg-doc" pathLength="1" d="M22 56L60 24l38 32M32 48v42a6 6 0 0 0 6 6h44a6 6 0 0 0 6-6V48" stroke="#fff" stroke-width="6.5"/>
+      <path class="lg-fold" pathLength="1" d="M42 56h11v11h11v11h11" stroke="#fff" stroke-width="5.5"/>
+      <path class="lg-dot" d="M71 71l7 7-7 7" stroke="#fff" stroke-width="5.5"/>
     </svg>`;
 }
 document.querySelectorAll('[data-logo]').forEach((el) => { el.innerHTML = logoSVG(Number(el.dataset.logo)); });
@@ -1456,6 +1467,7 @@ const MENU = [
   { label: 'UnderCTRL', icon: 'link', run: () => openUCSheet() },
   { label: 'Opciones de visualización', icon: 'palette', run: () => openDisplaySheet() },
   { label: 'Borrar todo', icon: 'trash', run: () => confirmClear() },
+  { label: 'Instrucciones de uso', icon: 'help', run: () => openHelpSheet() },
   { label: 'Información', icon: 'info', run: () => openInfoSheet() },
 ];
 
@@ -1523,23 +1535,83 @@ function openInfoSheet() {
   back.querySelector('[data-close]').addEventListener('click', closeSheet);
 }
 
+// ---------- Instrucciones de uso (menú ⋯) ----------
+// Textos fijos. Cada apartado se abre y se cierra tocándolo; los abiertos se recuerdan mientras la app esté abierta.
+const HELP = [
+  { icon: 'info', title: 'Primeros pasos', items: [
+    '<b>Instálala en el móvil</b> para abrirla como una app más: en el iPhone o iPad, desde Safari, botón Compartir › <b>Añadir a pantalla de inicio</b>; en Android, desde Chrome, menú de los tres puntos › <b>Instalar aplicación</b>.',
+    'Añade tu préstamo con el <b>+</b> de arriba. Puedes tener varios: se cambia de uno a otro con los botones de su nombre.',
+    'Las cinco pestañas van en orden: <b>Préstamo</b>, <b>Deducción</b>, <b>Previsiones</b>, <b>Plan</b> y <b>Comparar</b>.',
+    'Los datos se guardan <b>solo en este dispositivo</b>.',
+  ] },
+  { icon: 'house', title: 'Préstamo', items: [
+    'Pon el <b>capital pendiente hoy</b>, el <b>plazo que queda</b> y el mes de la <b>próxima cuota</b>.',
+    '<b>Fijo</b>: solo el interés. <b>Variable</b>: el interés de ahora, el diferencial, la próxima revisión y si se revisa una o dos veces al año. <b>Mixto</b>: el interés fijo de ahora y cuándo empieza el variable.',
+    'En <b>Gastos del préstamo</b>: la comisión por amortizar (puede cambiar desde una fecha), los seguros vinculados y, si la hay, la comisión por superar un % del capital inicial.',
+  ] },
+  { icon: 'percent', title: 'Deducción por vivienda', items: [
+    'Actívala si deduces por este préstamo, elige <b>dónde tributas</b> y marca las deducciones que te correspondan: la app no comprueba tu renta ni tu edad.',
+    '<b>Declaraciones que deducen</b>: en conjunta hay un solo tope; si cada titular declara por separado, cada uno tiene el suyo.',
+    'Si no está tu caso, usa la <b>personalizada</b>. Con deducción, a veces sale mejor amortizar poco a poco para llegar cada año al tope deducible.',
+  ] },
+  { icon: 'trend', title: 'Previsiones', items: [
+    'Elige qué Euribor esperar: <b>analistas</b>, <b>mercado</b> (curva del BCE en directo), sin cambios, un punto más o menos, o <b>el tuyo</b>.',
+    'La <b>rentabilidad de tu dinero</b>, el impuesto del ahorro y la inflación sirven para comparar con lo que ganarías sin amortizar.',
+  ] },
+  { icon: 'stairs', title: 'Plan y escenarios', items: [
+    'Indica el dinero <b>disponible hoy</b>, lo que <b>podrías cada año</b> y el mes de las amortizaciones. La app calcula el <b>Recomendado</b>: el de menos carga financiera (o el mejor contando lo que rinde tu dinero).',
+    'Cada escenario muestra qué <b>ahorras</b> (intereses, seguros) y qué <b>pierdes</b> (deducción, comisiones), el cuadro año a año y el <b>cuadro de amortización</b> completo.',
+    'Con <b>Nuevo escenario</b> creas los tuyos: en blanco, una cantidad cada año o completando la deducción.',
+  ] },
+  { icon: 'star', title: 'Comparar', items: [
+    'Qué ganas y qué pierdes con cada plan, el capital pendiente en el tiempo, una tabla con todas las cifras y qué pasa si el Euribor no acierta.',
+  ] },
+  { icon: 'link', title: 'UnderCTRL', items: [
+    'En <b>⋯ › UnderCTRL</b> conectas con tu usuario y contraseña de UnderCTRL (con la nube activada allí). La contraseña no se guarda y SimulaCTRL solo lee.',
+    'En <b>Préstamo</b> cargas un préstamo de UnderCTRL. En <b>Plan</b> eliges el perfil (una persona, el común o un total) y usas su dinero líquido, su ahorro previsto y la rentabilidad esperada.',
+  ] },
+];
+const helpOpen = new Set();
+function openHelpSheet() {
+  const back = newSheet();
+  back.innerHTML = `
+    <div class="sheet help-sheet" role="dialog" aria-modal="true" aria-label="Instrucciones de uso">
+      <h2 class="sheet-title">Instrucciones de uso</h2>
+      <p class="muted small">Toca cada apartado para ver cómo funciona.</p>
+      <div class="help-list">${HELP.map((h, i) => `
+        <details class="help-sec" data-h="${i}" ${helpOpen.has(i) ? 'open' : ''}>
+          <summary><span class="help-icon">${icon(h.icon, 20)}</span><b>${h.title}</b><span class="help-chev">${icon('chevron', 18)}</span></summary>
+          <ul>${h.items.map((t) => `<li>${t}</li>`).join('')}</ul>
+        </details>`).join('')}
+      </div>
+      <div class="sheet-actions"><button class="done-btn" type="button">Listo</button></div>
+    </div>`;
+  back.querySelector('.done-btn').addEventListener('click', closeSheet);
+  back.querySelectorAll('.help-sec').forEach((d) => d.addEventListener('toggle', () => {
+    const i = Number(d.dataset.h);
+    if (d.open) helpOpen.add(i); else helpOpen.delete(i);
+  }));
+}
+
 // ---------- Opciones de visualización (modo y fondo) ----------
 
 const WALLS = {
-  marea: { name: 'Marea', c: ['45 212 191', '253 230 138', '20 184 166', '15 118 110'] },
-  arena: { name: 'Arena', c: ['253 230 138', '245 208 120', '217 170 80', '146 100 40'] },
-  acero: { name: 'Acero', c: ['100 116 139', '148 163 184', '59 130 246', '30 64 175'] },
-  noche: { name: 'Noche', c: ['99 102 241', '56 189 248', '30 64 175', '76 29 149'] },
+  marea: { name: 'Marea', c: ['20 184 166', '250 204 21', '6 182 212', '16 185 129'] },
+  arena: { name: 'Arena', c: ['250 204 21', '245 158 11', '234 179 8', '217 119 6'] },
+  acero: { name: 'Acero', c: ['59 130 246', '100 116 139', '14 165 233', '99 102 241'] },
+  noche: { name: 'Noche', c: ['99 102 241', '56 189 248', '139 92 246', '30 64 175'] },
 };
 const lightQuery = matchMedia('(prefers-color-scheme: light)');
-let display = { theme: 'auto', wall: 'marea', ...load(DISPLAY_KEY, {}) };
+let display = { theme: 'auto', wall: 'marea', ui: 'apple', ...load(DISPLAY_KEY, {}) };
 if (!WALLS[display.wall]) display.wall = 'marea';
 
 function applyDisplay() {
   const light = display.theme === 'light' || (display.theme === 'auto' && lightQuery.matches);
   document.documentElement.dataset.theme = light ? 'light' : 'dark';
   document.documentElement.dataset.wall = display.wall;
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', light ? '#f1faf7' : '#081413');
+  const apple = display.ui !== 'omt'; // estilo Apple por defecto, como UnderCTRL 2.0; OmT es el de siempre
+  document.documentElement.dataset.ui = apple ? 'apple' : 'omt';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', apple ? (light ? '#f2f2f7' : '#000000') : light ? '#f1faf7' : '#081413');
 }
 lightQuery.addEventListener('change', () => { if (display.theme === 'auto') applyDisplay(); });
 
@@ -1564,15 +1636,27 @@ function openDisplaySheet() {
             `<button type="button" data-theme-opt="${v}" class="${display.theme === v ? 'on' : ''}" aria-pressed="${display.theme === v}">${l}</button>`).join('')}
         </div>
         <p class="muted small">${display.theme === 'auto' ? 'Sigue el modo claro u oscuro del sistema.' : '&nbsp;'}</p>
-        <p class="opt-label">Fondo</p>
+        <p class="opt-label">Estilo</p>
+        <div class="seg" role="group" aria-label="Estilo">
+          ${[['apple', 'Apple'], ['omt', 'OmT']].map(([v, l]) =>
+            `<button type="button" data-ui-opt="${v}" class="${(display.ui === 'omt' ? 'omt' : 'apple') === v ? 'on' : ''}" aria-pressed="${(display.ui === 'omt' ? 'omt' : 'apple') === v}">${l}</button>`).join('')}
+        </div>
+        <p class="muted small">${display.ui === 'omt' ? 'El estilo de siempre, con fondos de color.' : 'Como las apps de Apple: fondo liso, listas agrupadas y colores del sistema.'}</p>
+        ${display.ui === 'omt' ? `<p class="opt-label">Fondo</p>
         <div class="walls">
           ${Object.entries(WALLS).map(([k, w]) =>
             `<button type="button" class="wall ${display.wall === k ? 'on' : ''}" data-wall-opt="${k}" style="background:${wallPreview(k)}" aria-pressed="${display.wall === k}">${w.name}</button>`).join('')}
-        </div>
+        </div>` : ''}
         <div class="sheet-actions"><button class="done-btn" type="button">Listo</button></div>
       </div>`;
     back.querySelectorAll('[data-theme-opt]').forEach((b) => b.addEventListener('click', () => {
       display.theme = b.dataset.themeOpt;
+      save(DISPLAY_KEY, display);
+      applyDisplay();
+      draw();
+    }));
+    back.querySelectorAll('[data-ui-opt]').forEach((b) => b.addEventListener('click', () => {
+      display.ui = b.dataset.uiOpt;
       save(DISPLAY_KEY, display);
       applyDisplay();
       draw();
@@ -1601,10 +1685,13 @@ function toast(text, { warn = false, stay = false } = {}) {
 }
 
 // ---------- Pantalla de inicio ----------
-// Sin botón Entrar: el logo aparece (el arco se dibuja), se ve un instante y se pasa sola a la app
-// con la transición de cristal, como en las demás apps.
-const SPLASH_HOLD_MS = 1700;
-const SPLASH_OUT_MS = 1200;
+// Sin botón Entrar: el icono aparece, la casa se dibuja, bajan los escalones, sale la flecha y lo recorre
+// un brillo; luego se pasa sola a la app con la transición de cristal, como en las demás apps. La espera
+// acaba cuando el brillo lo ha recorrido una vez: si se cambian los tiempos de .lg-shine en styles.css,
+// cambiarlos aquí.
+const SHINE_DELAY_MS = 600, SHINE_CYCLE_MS = 2400;
+const SPLASH_HOLD_MS = SHINE_DELAY_MS + SHINE_CYCLE_MS * 0.41 + 100;
+const SPLASH_OUT_MS = 700;
 function enterApp() {
   const body = document.body;
   if (!$('splash') || body.classList.contains('entering')) return;

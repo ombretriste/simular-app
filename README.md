@@ -1,10 +1,23 @@
 # SimulaCTRL
 
-Versión 0.4.3 · by OmT Finance
+Versión 0.5.0 · by OmT Finance
 
 App web (PWA) que simula la amortización anticipada de préstamos e hipotecas, basada en el simulador de
 UnderCTRL. Mismo estilo que las demás apps de OmT Finance, en turquesa y arena. Los datos se guardan solo en
 el dispositivo (`localStorage`, clave `simular:data`); lo único que se consulta fuera es el Euribor en el BCE.
+
+## Estilo (desde la 0.5.0, como UnderCTRL 2.0, PayCTRL 2.0 y las demás)
+
+- **Estilo Apple por defecto**: fondo liso negro o gris claro, listas agrupadas con separadores, interruptores y
+  botones de iOS, barra de material translúcido, colores del sistema y cifras en SF Pro Rounded
+  (`html[data-ui="apple"]`, bloque al final de `styles.css`). El **estilo OmT** (fondos de color) queda como
+  opción en ⋯ → Opciones de visualización (`display.ui`, también en `boot.js` antes de pintar).
+- **Icono nuevo**: casa blanca con el capital bajando en escalones sobre un cuadrado con degradado turquesa
+  (`logoSVG`, `icons/icon.svg`; PNG con `qlmanage -t -s 512` + `sips`, el maskable con el dibujo al 80 %).
+- **Entrada el doble de rápida**: el icono aparece, la casa se dibuja, bajan los escalones, sale la flecha y lo
+  recorre un brillo (`.lg-*` en `.splash`); el cristal dura 0,7 s. `SHINE_DELAY_MS`/`SHINE_CYCLE_MS` en `app.js`
+  deben coincidir con `.lg-shine`.
+- Fondos OmT con colores más vivos y distintos entre sí. **Instrucciones de uso** en el menú ⋯ (`HELP`).
 
 ## Qué hace
 
